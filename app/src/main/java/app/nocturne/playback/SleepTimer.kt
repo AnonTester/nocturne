@@ -9,7 +9,8 @@ data class SleepTimerState(
     val finishCurrentTrack: Boolean = true,
 )
 
-enum class SleepAction { NONE, FADE_OUT_NOW }
+/** EXPIRE_PAUSED: the timer ran out while playback was already paused; nothing to fade. */
+enum class SleepAction { NONE, FADE_OUT_NOW, EXPIRE_PAUSED }
 
 /** Pure sleep-timer state machine; the engine drives it with a 1 s tick. */
 object SleepTimer {
@@ -31,14 +32,17 @@ object SleepTimer {
     }
 
     /** Returns the new state and whether playback must fade out right now. */
-    fun tick(state: SleepTimerState, now: Long): Pair<SleepTimerState, SleepAction> {
+    fun tick(state: SleepTimerState, now: Long, playing: Boolean = true): Pair<SleepTimerState, SleepAction> {
         val target = state.targetMillis
         if (!state.isActive || target == null || state.waitingForTrackToEnd) return state to SleepAction.NONE
         val remainingMs = target - now
         if (remainingMs > 0) {
             return state.copy(remainingSeconds = (remainingMs + 999) / 1000) to SleepAction.NONE
         }
-        return if (state.finishCurrentTrack) {
+        return if (!playing) {
+            // Paused at expiry: there is no song to wait for, just end the timer.
+            cancel() to SleepAction.EXPIRE_PAUSED
+        } else if (state.finishCurrentTrack) {
             state.copy(remainingSeconds = 0, waitingForTrackToEnd = true) to SleepAction.NONE
         } else {
             cancel() to SleepAction.FADE_OUT_NOW

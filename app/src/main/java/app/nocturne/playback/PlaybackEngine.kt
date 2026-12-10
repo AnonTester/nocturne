@@ -510,10 +510,12 @@ class PlaybackEngine(
             delay(1000)
             val cur = _state.value.sleep
             if (!cur.isActive) continue
-            val (next, action) = SleepTimer.tick(cur, System.currentTimeMillis())
+            val (next, action) = SleepTimer.tick(cur, System.currentTimeMillis(), player.playWhenReady)
             if (next != cur) _state.update { it.copy(sleep = next) }
             if (action == SleepAction.FADE_OUT_NOW) {
                 fadeOutAndPause(FADE_MS)
+                _events.tryEmit(EngineEvent.SleepFinished)
+            } else if (action == SleepAction.EXPIRE_PAUSED) {
                 _events.tryEmit(EngineEvent.SleepFinished)
             }
         }

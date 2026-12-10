@@ -40,6 +40,21 @@ class SleepTimerTest {
         assertFalse(done.isActive)
     }
 
+    @Test fun expiryWhilePausedWithFinishTrackJustExpires() {
+        val s = SleepTimer.start(t0, 1, true)
+        val (done, action) = SleepTimer.tick(s, t0 + 60_000, playing = false)
+        assertEquals(SleepAction.EXPIRE_PAUSED, action)
+        assertFalse(done.isActive)
+        assertFalse(done.waitingForTrackToEnd)
+    }
+
+    @Test fun pausedBeforeExpiryStillCountsDown() {
+        val s = SleepTimer.start(t0, 1, true)
+        val (next, action) = SleepTimer.tick(s, t0 + 10_000, playing = false)
+        assertEquals(SleepAction.NONE, action)
+        assertTrue(next.isActive)
+    }
+
     @Test fun trackEndWhileTimerStillRunningDoesNothing() {
         val s = SleepTimer.start(t0, 10, true)
         val (same, action) = SleepTimer.onTrackEnded(s)

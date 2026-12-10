@@ -2,6 +2,9 @@
 
 Versioning is semantic (major.minor.patch): patch for small fixes, minor for new features, major only for very large changes, rewrites or database breaks. Each release adds a section here.
 
+## 1.2.1
+- Sleep timer: if it runs out while playback is paused, it now simply ends instead of staying on "waiting for song to end" forever.
+
 ## 1.2.0
 - Samba playback keeps the previous, current and next track in memory (files up to 100 MB; switch in Settings > Audio). Seeking, track changes and Previous no longer touch the network, so a sleeping NAS disk or a dropped connection can't delay them. The next track is fetched while the current one plays.
 - Opening a file on a dead connection gives up after 5 s and reconnects, instead of waiting out the long network timeout.
